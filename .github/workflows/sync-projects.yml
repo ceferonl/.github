@@ -1,0 +1,72 @@
+name: Sync to Org Projects
+
+on:
+  issues:
+    types: [opened, labeled, unlabeled, closed, reopened]
+
+env:
+  ORG: ceferonl
+  SHAPING_PROJECT: 10
+  STORIES_PROJECT: 6
+  SPRINT_PROJECT: 9
+
+jobs:
+  sync-projects:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Project IDs
+        id: projects
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          SHAPING_ID=$(gh api graphql -f query='query($org: String!, $number: Int!) { organization(login: $org) { projectV2(number: $number) { id } } }' -f org=$ORG -F number=$SHAPING_PROJECT --jq '.data.organization.projectV2.id')
+          STORIES_ID=$(gh api graphql -f query='query($org: String!, $number: Int!) { organization(login: $org) { projectV2(number: $number) { id } } }' -f org=$ORG -F number=$STORIES_PROJECT --jq '.data.organization.projectV2.id')
+          SPRINT_ID=$(gh api graphql -f query='query($org: String!, $number: Int!) { organization(login: $org) { projectV2(number: $number) { id } } }' -f org=$ORG -F number=$SPRINT_PROJECT --jq '.data.organization.projectV2.id')
+          echo "shaping_id=$SHAPING_ID" >> $GITHUB_OUTPUT
+          echo "stories_id=$STORIES_ID" >> $GITHUB_OUTPUT
+          echo "sprint_id=$SPRINT_ID" >> $GITHUB_OUTPUT
+
+      - name: Sync needs-shaping to Shaping board
+        if: github.event.action == 'labeled' && github.event.label.name == 'needs-shaping'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          gh api graphql -f query="mutation { addProjectV2ItemById(input: {projectId: \"${{ steps.projects.outputs.shaping_id }}\", contentId: \"${{ github.event.issue.node_id }}\"}) { item { id } } }"
+
+      - name: Remove from Shaping when needs-shaping removed
+        if: github.event.action == 'unlabeled' && github.event.label.name == 'needs-shaping'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          PROJECT_ID="${{ steps.projects.outputs.shaping_id }}"
+          ISSUE_ID="${{ github.event.issue.node_id }}"
+          ITEM_ID=$(gh api graphql -f query="query { node(id: \"$PROJECT_ID\") { ... on ProjectV2 { items(first: 100) { nodes { id content { ... on Issue { id } } } } } } }" --jq ".data.node.items.nodes[] | select(.content.id == \"$ISSUE_ID\") | .id")
+          if [ -n "$ITEM_ID" ]; then
+            gh api graphql -f query="mutation { deleteProjectV2Item(input: {projectId: \"$PROJECT_ID\", itemId: \"$ITEM_ID\"}) { deletedItemId } }"
+          fi
+
+      - name: Add story to Stories board (when needs-shaping removed from story)
+        if: github.event.action == 'unlabeled' && github.event.label.name == 'needs-shaping' && contains(github.event.issue.labels.*.name, 'story')
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          gh api graphql -f query="mutation { addProjectV2ItemById(input: {projectId: \"${{ steps.projects.outputs.stories_id }}\", contentId: \"${{ github.event.issue.node_id }}\"}) { item { id } } }"
+
+      - name: Add to Current Sprint when current-sprint label added
+        if: github.event.action == 'labeled' && github.event.label.name == 'current-sprint'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          gh api graphql -f query="mutation { addProjectV2ItemById(input: {projectId: \"${{ steps.projects.outputs.sprint_id }}\", contentId: \"${{ github.event.issue.node_id }}\"}) { item { id } } }"
+
+      - name: Remove from Current Sprint when label removed
+        if: github.event.action == 'unlabeled' && github.event.label.name == 'current-sprint'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          PROJECT_ID="${{ steps.projects.outputs.sprint_id }}"
+          ISSUE_ID="${{ github.event.issue.node_id }}"
+          ITEM_ID=$(gh api graphql -f query="query { node(id: \"$PROJECT_ID\") { ... on ProjectV2 { items(first: 100) { nodes { id content { ... on Issue { id } } } } } } }" --jq ".data.node.items.nodes[] | select(.content.id == \"$ISSUE_ID\") | .id")
+          if [ -n "$ITEM_ID" ]; then
+            gh api graphql -f query="mutation { deleteProjectV2Item(input: {projectId: \"$PROJECT_ID\", itemId: \"$ITEM_ID\"}) { deletedItemId } }"
+          fi
