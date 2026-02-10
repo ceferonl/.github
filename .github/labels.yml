@@ -1,0 +1,19 @@
+# CEFERO Labels - Centraal beheerd
+
+# Domein labels
+- name: tech
+  color: "5319E7"
+  description: Technische verbeteringen
+
+- name: data
+  color: "1D76DB"
+  description: Data gerelateerd
+
+- name: project
+  color: "0E8A16"
+  description: Project organisatie
+
+# Status labels
+- name: needs-shaping
+  color: "FBCA04"
+  description: Pitch die nog gevormd moet worden

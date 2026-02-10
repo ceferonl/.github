@@ -1,0 +1,67 @@
+name: Add issues to CEFERO Board
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Elk uur
+    - cron: '0 * * * *'
+
+env:
+  PROJECT_NUMBER: 9
+  PROJECT_OWNER: ceferonl
+
+jobs:
+  add-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process issues across all repos
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          # Get all repos in ceferonl org
+          repos=$(gh repo list ceferonl --json name --jq '.[].name')
+
+          for repo in $repos; do
+            echo "Processing ceferonl/$repo..."
+
+            # Determine default label based on repo name
+            default_label=""
+            if [[ "$repo" == *"data"* ]]; then
+              default_label="data"
+            elif [[ "$repo" == *"tech"* ]] || [[ "$repo" == *"infra"* ]]; then
+              default_label="tech"
+            fi
+
+            # Get all open issues from this repo
+            issues=$(gh issue list --repo "ceferonl/$repo" --state open --json number,title,author,labels,assignees --limit 100 2>/dev/null || echo "[]")
+
+            echo "$issues" | jq -c '.[]' | while read -r issue; do
+              number=$(echo "$issue" | jq -r '.number')
+              title=$(echo "$issue" | jq -r '.title')
+              author=$(echo "$issue" | jq -r '.author.login')
+              has_assignee=$(echo "$issue" | jq -r '.assignees | length')
+              current_labels=$(echo "$issue" | jq -r '.labels | map(.name) | join(",")')
+
+              # Auto-assign creator if no assignee
+              if [ "$has_assignee" -eq 0 ] && [ -n "$author" ]; then
+                gh issue edit "$number" --repo "ceferonl/$repo" --add-assignee "$author" 2>/dev/null && \
+                  echo "  Assigned $author to #$number"
+              fi
+
+              # Add default label if not already labeled with a domain label
+              if [ -n "$default_label" ]; then
+                if [[ ! "$current_labels" =~ "data" ]] && [[ ! "$current_labels" =~ "tech" ]] && [[ ! "$current_labels" =~ "project" ]]; then
+                  gh issue edit "$number" --repo "ceferonl/$repo" --add-label "$default_label" 2>/dev/null && \
+                    echo "  Added label '$default_label' to #$number"
+                fi
+              fi
+
+              # Add to project board
+              result=$(gh project item-add $PROJECT_NUMBER --owner $PROJECT_OWNER --url "https://github.com/ceferonl/$repo/issues/$number" 2>/dev/null || echo "skip")
+              if [ "$result" != "skip" ]; then
+                echo "  Added #$number to CEFERO Board"
+              fi
+            done
+          done
+
+          echo "Sync complete!"

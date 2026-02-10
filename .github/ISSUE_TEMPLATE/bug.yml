@@ -1,0 +1,27 @@
+name: Bug
+description: Rapporteer een bug of probleem
+type: Bug
+labels: []
+assignees: []
+projects:
+  - ceferonl/9
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschrijving
+      description: |
+        Beschrijf de bug en hoe deze te reproduceren.
+
+        Optioneel: verwacht/huidig gedrag, screenshots, logs, omgeving.
+      placeholder: |
+        **Wat gaat er mis?**
+        ...
+
+        **Stappen om te reproduceren:**
+        1. ...
+
+        **Screenshots / Logs (optioneel):**
+        ...
+    validations:
+      required: true

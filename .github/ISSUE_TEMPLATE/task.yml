@@ -1,0 +1,42 @@
+name: Task
+description: Taak, item of werk unit
+type: Task
+labels: []
+assignees: []
+projects:
+  - ceferonl/9
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschrijving
+      description: Wat moet er gedaan worden?
+      placeholder: Beschrijf de taak...
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptatiecriteria
+      description: |
+        Specifieke voorwaarden waaraan DEZE taak moet voldoen.
+        (AC = uniek per taak, beschrijft WAT deze taak moet doen)
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dod
+    attributes:
+      label: Definition of Done
+      description: |
+        Standaard kwaliteitseisen die voor ALLE taken gelden.
+        (DoD = teambreed, beschrijft HOE we kwaliteit borgen)
+      options:
+        - label: Code reviewed door teamlid
+        - label: Tests geschreven en passing
+        - label: Documentatie bijgewerkt
+        - label: Geen bekende bugs
