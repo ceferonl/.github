@@ -2,16 +2,15 @@
 
 **Data en AI waar het onderwijs iets aan heeft**
 
-Wij helpen onderwijsinstellingen in het mbo, hbo en wo om waarde te halen uit hun eigen data:
+Wij brengen data, mensen en techniek samen in het mbo, hbo en wo:
 
-- **Generatieve AI op data:** vragen stellen in gewone taal, met antwoorden uit de eigen gegevens.
-- **Machine learning:** vooruitkijken, bijvoorbeeld met instroomprognoses.
-- **Verandermanagement:** mensen meenemen, zodat inzichten ook echt gebruikt worden.
-- **Datastromen:** concreet en inzichtelijk, met een orchestrator en lineage die laat zien waar elk cijfer vandaan komt.
-- **Het platform eronder:** open source, open standaarden en beheerde toegangsrechten.
+- **Generatieve AI op data:** vragen in gewone taal, met antwoorden uit de eigen gegevens en de bron erbij.
+- **Machine learning:** vooruitkijken met een marge, bijvoorbeeld naar de instroom in september.
+- **Datastromen:** één definitie per cijfer, en elk cijfer is te herleiden tot de bron.
+- **Het platform eronder:** open source, open formaten en onderdelen die los te vervangen zijn.
 
-*Ce* is hier, *fero* is in beweging brengen.
-Data blijft binnen de instelling, binnen Europa en zoveel mogelijk in eigen beheer.
-En daar gaat ze stromen, in plaats van verstopt te zitten in een datawarehouse.
+*Ce* is hier, en *fero* is in beweging brengen.
+Data blijft hier: binnen de instelling en binnen Europa.
+En data komt in beweging, naar de mensen die er iets aan hebben.
 
-Cefero Holding B.V. · KvK 99373505 · [www.cefero.nl](https://www.cefero.nl)
+[www.cefero.nl](https://www.cefero.nl)
